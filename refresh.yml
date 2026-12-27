@@ -1,0 +1,25 @@
+name: Refresh profile
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  push:
+    paths: ["scripts/**", ".github/workflows/refresh.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/build.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: |
+          git add assets README.md
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: refresh profile images"
+          git push
